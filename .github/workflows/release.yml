@@ -1,74 +1,57 @@
-name: Release APK
+# Bạch Hổ Auto release: on push to main (or a v* tag), builds the APK and publishes
+# a GitHub Release. The APK is debug-signed (no release keystore in this repository):
+# installing a newer build over an older one may require uninstalling first.
+name: Release
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [main]
+    tags: ["v*"]
   workflow_dispatch:
-    inputs:
-      version:
-        description: 'Version name (e.g. 1.1.0)'
-        required: true
-        default: '1.1.0'
 
 jobs:
-  build:
+  release:
+    name: Build and publish
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
-          java-version: '17'
-          distribution: 'temurin'
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept SDK licenses
-        run: yes | sdkmanager --licenses || true
-
-      - name: Install SDK packages
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0" "platforms;android-33" "build-tools;33.0.2"
-
-      - name: Decode release keystore
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.9.3"
+      - name: Version from the build file
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > release.keystore
-            echo "Release keystore decoded."
-          else
-            echo "No KEYSTORE_BASE64 secret; release will use the debug key."
-          fi
-
-      - name: Build release APK
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          VERSION=$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' app/build.gradle.kts)
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "TAG=v$VERSION" >> "$GITHUB_ENV"
+      - name: Tests
+        run: gradle --no-daemon :aap:test :app:testDebugUnitTest
+      - name: Build APK
         run: |
-          chmod +x gradlew
-          ./gradlew :app:assembleRelease --stacktrace
-
-      - name: Collect APK
-        run: |
+          gradle --no-daemon :app:assembleDebug
           mkdir -p out
-          find app/build/outputs/apk -name '*.apk' -exec cp {} out/ \;
-          ls -la out/
+          cp app/build/outputs/apk/debug/app-debug.apk "out/bach-ho-auto-$VERSION.apk"
+          cd out && sha256sum -- * > SHA256SUMS && cat SHA256SUMS
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<NOTES
+          ## Bạch Hổ Auto $VERSION
 
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: bach-ho-auto-release
-          path: out/*.apk
+          Ứng dụng thay thế Android Auto gốc cho điện thoại Android nội địa Trung Quốc
+          (REDMI K80 Pro) dùng trên VinFast VF3, dựa trên AARE của prototux (GPL-3.0).
 
-      - name: Create GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: out/*.apk
-          generate_release_notes: true
+          - Tải file \`bach-ho-auto-$VERSION.apk\` về điện thoại và cài đặt.
+          - APK ký bằng khóa debug: cài bản mới đè bản cũ có thể phải gỡ bản cũ trước.
+          - Xem README để biết cách cài Shizuku, ghép gỡ lỗi không dây, tải chứng chỉ
+            Android Auto và chế độ ngân hàng.
+          - VF3 chưa được kiểm chứng: hãy thử khi xe đã đỗ an toàn.
+          NOTES
+          gh release view "$TAG" >/dev/null 2>&1 && gh release delete "$TAG" --yes --cleanup-tag || true
+          gh release create "$TAG" --title "Bạch Hổ Auto $VERSION" --notes-file notes.md out/*
