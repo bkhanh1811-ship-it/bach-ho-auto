@@ -37,7 +37,8 @@ class CarSplitTest {
     @Test
     fun dragSnapsToTheNearestBachHoRatio() {
         assertEquals(0.30f, snapSplitRatio(0.30f), 0.0001f)
-        assertEquals(0.5f, snapSplitRatio(0.46f), 0.0001f)
+        assertEquals(0.45f, snapSplitRatio(0.46f), 0.0001f)
+        assertEquals(0.5f, snapSplitRatio(0.49f), 0.0001f)
         assertEquals(0.70f, snapSplitRatio(0.70f), 0.0001f)
     }
 
