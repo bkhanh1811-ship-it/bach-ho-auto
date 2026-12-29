@@ -6,6 +6,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import net.prototux.aare.DiagLog
+import net.prototux.aare.ViLocale
 import net.prototux.aare.permissions.Capability
 import net.prototux.aare.service.ProjectionService
 
@@ -15,6 +16,10 @@ import net.prototux.aare.service.ProjectionService
  * ([CaptureMethods.consentWithoutAsking]), so its dialog opens and closes by itself. Draws nothing.
  */
 class CaptureConsentActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(ViLocale.wrap(newBase))
+    }
+
     private val consent = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         val data = r.data
         if (r.resultCode == RESULT_OK && data != null) ProjectionService.giveAudioConsent(this, r.resultCode, data)

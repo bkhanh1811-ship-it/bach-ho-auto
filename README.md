@@ -18,7 +18,11 @@ Không cần Google Play Services, không tài khoản, không thu thập dữ l
 - **Chia đôi màn hình** hai ứng dụng, kéo thanh chia tới tỉ lệ
   70:30, 60:40, 55:45, 50:50 (và ngược lại), nút **đổi bên** trái/phải ngay
   trên thanh chia. Chia màn hình bật sẵn mặc định.
-- Giao diện tiếng Việt, cấu hình hướng tới VF3 + K80 Pro.
+- Giao diện **tiếng Việt mặc định** bất kể ngôn ngữ hệ thống của ROM nội địa,
+  cấu hình hướng tới VF3 + K80 Pro.
+- **Hướng dẫn sử dụng từng bước ngay trong ứng dụng** (tự hiện lần đầu mở,
+  sau đó ở mục đầu tiên trên màn hình chính), gồm cả mục xử lý khi màn xe
+  không hiện Android Auto.
 - **Chế độ ngân hàng** trong trang Giới thiệu: mở nhanh Shizuku để dừng và
   Tùy chọn nhà phát triển để tắt gỡ lỗi không dây trước khi dùng app ngân hàng.
 - Tải chứng chỉ Android Auto của Google bằng một chạm để màn xe nguyên bản
@@ -26,20 +30,30 @@ Không cần Google Play Services, không tài khoản, không thu thập dữ l
 
 ## Tải và cài đặt
 
-1. Tải `bach-ho-auto-2.0.0.apk` ở mục **Releases** của kho này, cài lên K80 Pro
+Hướng dẫn đầy đủ nằm ngay trong ứng dụng, mục **Hướng dẫn sử dụng** (tự hiện
+lần đầu mở). Tóm tắt:
+
+1. Tải `bach-ho-auto-2.0.1.apk` ở mục **Releases** của kho này, cài lên K80 Pro
    (cho phép cài ứng dụng từ trình duyệt/tệp). APK ký bằng khóa debug nên cài
    bản mới đè bản cũ có thể phải gỡ bản cũ trước.
-2. Cài **Shizuku** (CH Play hoặc GitHub của Shizuku), bật Tùy chọn nhà phát
-   triển + Gỡ lỗi không dây, khởi động Shizuku bằng mã ghép nối, cấp quyền cho
-   Bạch Hổ Auto. Sau mỗi lần khởi động lại điện thoại phải khởi động Shizuku lại.
-3. Mở Bạch Hổ Auto, làm theo các bước thiết lập, cấp quyền thông báo, vị trí,
-   micro, danh bạ theo nhu cầu. Bật **chứng chỉ Android Auto** trong cài đặt
-   nếu màn xe từ chối kết nối.
-4. Đỗ xe an toàn, cắm cáp USB tốt vào VF3, chọn Android Auto trên màn xe.
-   Lần đầu có thể phải xác nhận ghép nối trên điện thoại và màn xe.
-5. Trên màn xe: mở ứng dụng bản đồ, nhấn giữ biểu tượng ứng dụng thứ hai trên
-   thanh dưới để mở cạnh bên (chia màn hình), kéo thanh chia để đổi tỉ lệ,
-   bấm nút đổi bên ở giữa thanh chia để hoán đổi trái/phải.
+2. Cài **Shizuku**, bật Tùy chọn nhà phát triển + Gỡ lỗi không dây, ghép nối
+   và khởi động Shizuku, cấp quyền cho Bạch Hổ Auto. Sau mỗi lần khởi động lại
+   điện thoại phải khởi động Shizuku lại.
+3. Trong Bạch Hổ Auto: **Nâng cao → Chứng chỉ điện thoại → Tải chứng chỉ
+   xuống**, chờ chứng chỉ hiện trong danh sách.
+4. Đỗ xe an toàn, cắm cáp truyền dữ liệu vào cổng USB kết nối điện thoại của
+   VF3, điện thoại hỏi chế độ USB thì chọn **Truyền tệp**, chờ khoảng 30 giây,
+   mở mục kết nối điện thoại / Android Auto trên màn xe, xác nhận ghép nối.
+5. Chia màn hình: mở bản đồ, nhấn giữ biểu tượng ứng dụng thứ hai trên thanh
+   dưới, kéo thanh chia đổi tỉ lệ, bấm nút đổi bên để hoán đổi trái/phải.
+
+### Màn xe không hiện Android Auto
+
+Kiểm tra theo thứ tự: Shizuku đang chạy chưa; chứng chỉ đã tải chưa
+(Nâng cao → Chứng chỉ điện thoại); Bạch Hổ Auto đã được cấp quyền trong
+Shizuku chưa; thử cáp/cổng USB khác và chọn Truyền tệp; rút cáp, khởi động
+lại màn xe, mở Bạch Hổ Auto rồi cắm lại và chờ 30 giây. Vẫn không hiện thì
+chụp màn hình điện thoại + màn xe gửi kèm bước đang dừng.
 
 ## Cảnh báo
 

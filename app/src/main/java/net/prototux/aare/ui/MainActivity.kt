@@ -77,6 +77,7 @@ import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Schedule
@@ -143,6 +144,7 @@ import net.prototux.aare.KnownHeadUnits
 import net.prototux.aare.R
 import net.prototux.aare.SessionAapLog
 import net.prototux.aare.Settings
+import net.prototux.aare.ViLocale
 import net.prototux.aare.SettingsBackup
 import net.prototux.aare.UpdateChecker
 import net.prototux.aare.audio.CaptureMethod
@@ -200,6 +202,10 @@ import rikka.shizuku.Shizuku
 
 /** The phone side: what's connected, what's set up, and the settings. */
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(ViLocale.wrap(newBase))
+    }
+
     // Each time the app comes to the front, not only when it starts: a release published while
     // AARE stayed in memory shows the next time it's opened (UpdateChecker limits how often it asks).
     override fun onResume() {
@@ -236,6 +242,7 @@ class MainActivity : ComponentActivity() {
 
 /** The settings pages, Android Auto style: one per topic, opened from the home page. */
 private enum class Page(val titleRes: Int, val subtitleRes: Int, val icon: ImageVector, val parent: Page? = null) {
+    GUIDE(R.string.guide_page_title, R.string.guide_page_subtitle, Icons.Rounded.MenuBook),
     CAR_SCREEN(R.string.setup_page_car_screen_title, R.string.setup_page_car_screen_subtitle, Icons.Rounded.Dashboard),
     FACES(R.string.faces_page_title, R.string.faces_page_title, Icons.Rounded.Schedule, parent = CAR_SCREEN),
     APPS(R.string.setup_page_apps_title, R.string.setup_page_apps_subtitle, Icons.Rounded.Apps),
@@ -258,7 +265,13 @@ private fun Home() {
     val certs = remember { CertificateStore(ctx) }
     val state by ProjectionService.state.collectAsState()
     var refresh by remember { mutableIntStateOf(0) }
-    var page by rememberSaveable { mutableStateOf<Page?>(null) }
+    // First launch opens the guide; after that it stays one tap away on the home screen.
+    var page by rememberSaveable {
+        val prefs = ctx.getSharedPreferences("bachho", Context.MODE_PRIVATE)
+        val firstLaunch = !prefs.getBoolean("guide_shown", false)
+        if (firstLaunch) prefs.edit().putBoolean("guide_shown", true).apply()
+        mutableStateOf<Page?>(if (firstLaunch) Page.GUIDE else null)
+    }
     // Bumped after a settings import: every card below is rebuilt and re-reads Settings, instead of
     // showing (and, on the next tap, writing back) the values it remembered from before.
     var settingsGeneration by remember { mutableIntStateOf(0) }
@@ -331,6 +344,7 @@ private fun Home() {
                             item { SettingsBackupCard(settings) { settingsGeneration++ } }
                             item { CarButtonsCard(settings) }
                         }
+                        Page.GUIDE -> item { GuideScreen { page = null } }
                         Page.ABOUT -> item { AboutScreen() }
                     }
                 }

@@ -1,12 +1,18 @@
 package net.prototux.aare
 
 import android.app.Application
+import android.content.Context
 import android.os.Build
 import net.prototux.aare.devlog.DevLog
 
 class AareApp : Application() {
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(ViLocale.wrap(base))
+    }
+
     override fun onCreate() {
         super.onCreate()
+        ViLocale.applyAppLanguage(this)
         instance = this
         // First, before anything writes a setting: it tells a new install from an update.
         Settings(this).settleDefaults()

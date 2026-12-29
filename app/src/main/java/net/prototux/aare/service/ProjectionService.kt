@@ -43,6 +43,7 @@ import net.prototux.aare.KnownHeadUnits
 import net.prototux.aare.PinnedHeadUnits
 import net.prototux.aare.R
 import net.prototux.aare.Settings
+import net.prototux.aare.ViLocale
 import net.prototux.aare.aap.CertificateRefusal
 import net.prototux.aare.aap.PinRefusal
 import net.prototux.aare.aap.Transport
@@ -83,6 +84,10 @@ import kotlin.concurrent.thread
  * one (USB accessory, developer TCP server, wireless) and the audio-capture consent.
  */
 class ProjectionService : Service() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(ViLocale.wrap(newBase))
+    }
 
     data class State(
         val running: Boolean = false,

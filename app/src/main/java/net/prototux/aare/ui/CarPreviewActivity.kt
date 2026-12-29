@@ -1,5 +1,6 @@
 package net.prototux.aare.ui
 
+import android.content.Context
 import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.view.WindowManager
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
 import net.prototux.aare.Settings
+import net.prototux.aare.ViLocale
 import net.prototux.aare.audio.MicRouter
 import net.prototux.aare.host.CarRuntime
 import net.prototux.aare.media.MediaHub
@@ -22,6 +24,10 @@ import net.prototux.aare.ui.car.CarScreen
  * the phone as a car display. Hosted apps get the phone's microphone.
  */
 class CarPreviewActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(ViLocale.wrap(newBase))
+    }
+
     private lateinit var runtime: CarRuntime
     private val mic = MicRouter({ null }, {})
 

@@ -1412,4 +1412,21 @@
     <string name="bank_mode_text">Before using a banking app: stop Shizuku, then turn off Wireless debugging (and USB debugging) in Developer options. Turn them back on before the next drive. Bạch Hổ Auto is based on AARE by prototux (GPL-3.0).</string>
     <string name="bank_mode_open_developer">Open Developer options</string>
     <string name="bank_mode_open_shizuku">Open Shizuku to stop it</string>
+
+    <string name="guide_page_title">Guide</string>
+    <string name="guide_page_subtitle">Step by step: connect the phone to the VF3</string>
+    <string name="guide_intro">Follow the steps in order. Do the preparation once; after that, each drive is just: start Shizuku, plug in the cable, wait for the car screen. Only try this while parked safely.</string>
+    <string name="guide_section_prepare">Part 1: Prepare (once)</string>
+    <string name="guide_prepare_steps">1. Install the Shizuku app (from CH Play or the Shizuku GitHub page).\n2. On the phone open Settings, then About phone, and tap the system version 7 times until it says developer mode is on.\n3. Open Additional settings, then Developer options, and turn on Wireless debugging.\n4. Open Shizuku and choose Pairing. In Wireless debugging choose Pair device with pairing code, then type that code into the Shizuku notification.\n5. Back in Shizuku, tap Start and wait until it says Shizuku is running.\n6. Open Bạch Hổ Auto and allow everything it asks for. In Shizuku, allow Bạch Hổ Auto to use Shizuku.</string>
+    <string name="guide_section_cert">Part 2: Download the Android Auto certificate</string>
+    <string name="guide_cert_steps">1. In Bạch Hổ Auto, open Advanced.\n2. Find Phone certificate and tap Download certificate.\n3. Wait until the certificate appears in the list. The car screen only accepts the phone when this certificate is present.</string>
+    <string name="guide_section_connect">Part 3: Connect to the VF3</string>
+    <string name="guide_connect_steps">1. Park safely and turn the car screen on.\n2. Make sure Shizuku is running. After restarting the phone you must start Shizuku again (Part 1, step 5).\n3. Plug a good data cable into the VF3 USB port that connects phones, not a charge-only port.\n4. If the phone asks about the USB mode, choose File transfer, not Charge only.\n5. Wait about 30 seconds. On the car screen open the phone connection / Android Auto item.\n6. If the phone or the car asks to confirm pairing, accept it. The app list should appear on the car screen.</string>
+    <string name="guide_section_split">Part 4: Split screen</string>
+    <string name="guide_split_steps">1. On the car screen open the map app.\n2. Press and hold the second app icon on the bottom bar to open it beside the map.\n3. Drag the divider to change the ratio: 70:30, 60:40, 55:45, 50:50 or the reverse.\n4. Tap the swap button in the middle of the divider to swap left and right.</string>
+    <string name="guide_section_bank">Part 5: Banking apps</string>
+    <string name="guide_bank_steps">Before using a banking app: open About, then Bank mode. Stop Shizuku and turn off Wireless debugging (and USB debugging) in Developer options. Turn them back on before the next drive.</string>
+    <string name="guide_section_trouble">If the car screen shows nothing</string>
+    <string name="guide_trouble_steps">Check in this order:\n1. Is Shizuku running? Open Shizuku and look. If not, start it again.\n2. Is the certificate downloaded? Advanced, then Phone certificate: it must be in the list.\n3. Is Bạch Hổ Auto allowed in Shizuku?\n4. Try another data cable and the other USB port. Choose File transfer when the phone asks.\n5. Unplug, restart the car screen (turn the car off and on), open Bạch Hổ Auto, then plug in again and wait 30 seconds.\n6. Still nothing: take a photo of the phone screen and the car screen and send both to Lux, saying which step you reached.</string>
+    <string name="guide_done">Got it</string>
 </resources>
