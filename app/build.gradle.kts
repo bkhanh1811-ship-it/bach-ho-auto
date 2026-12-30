@@ -153,20 +153,31 @@ dependencies {
 // task restores the old full-APK path and drops the Lite APK into out/ next to it. That keeps
 // the live workflows working unchanged; docs/github-workflows/ holds the cleaner workflow
 // versions to paste in when someone next edits them on the GitHub website.
-val collectEditionApks by tasks.registering(Copy::class) {
-    description = "Copies the full debug APK to the pre-flavor path and the Lite APK into out/."
-    dependsOn("assembleFullDebug", "assembleLiteDebug")
-    from(layout.buildDirectory.file("outputs/apk/full/debug/app-full-debug.apk")) {
-        into("app/build/outputs/apk/debug")
-        rename { "app-debug.apk" }
-    }
-    from(layout.buildDirectory.file("outputs/apk/lite/debug/app-lite-debug.apk")) {
-        into("out")
-        rename { "bach-ho-auto-lite-$liteVersionName.apk" }
-    }
-    into(rootProject.layout.projectDirectory)
+// Two narrow Copy tasks, not one copy into the project root: a destination of the root
+// directory makes Gradle treat every other task's outputs under it as implicit inputs of the
+// copy (test results, bundle/compress outputs, APK listing redirects), which fails validation,
+// and rename closures capturing script variables break the configuration cache. Each task
+// below copies one APK into one specific folder, depends explicitly on the assemble task that
+// produces it, and uses only literal names and layout providers, so both validation and the
+// configuration cache accept it. The Lite file name is a literal on purpose; keep it in step
+// with liteVersionName above.
+val collectFullApk by tasks.registering(Copy::class) {
+    description = "Copies the full debug APK to the pre-flavor path the workflows publish."
+    dependsOn("assembleFullDebug")
+    from(layout.buildDirectory.file("outputs/apk/full/debug/app-full-debug.apk"))
+    into(layout.buildDirectory.dir("outputs/apk/debug"))
+    rename("app-full-debug.apk", "app-debug.apk")
 }
-tasks.matching { it.name == "assembleDebug" }.configureEach { finalizedBy(collectEditionApks) }
+val collectLiteApk by tasks.registering(Copy::class) {
+    description = "Copies the Lite debug APK into out/ for the release workflow to publish."
+    dependsOn("assembleLiteDebug")
+    from(layout.buildDirectory.file("outputs/apk/lite/debug/app-lite-debug.apk"))
+    into(rootProject.layout.projectDirectory.dir("out"))
+    rename("app-lite-debug.apk", "bach-ho-auto-lite-1.0.0.apk")
+}
+tasks.matching { it.name == "assembleDebug" }.configureEach {
+    finalizedBy(collectFullApk, collectLiteApk)
+}
 
 // Same insurance for the workflows' test task name, in case this AGP version only creates the
 // per-variant unit-test tasks: testDebugUnitTest then runs both editions' tests.
@@ -179,7 +190,7 @@ afterEvaluate {
     if (tasks.findByName("assembleDebug") == null) {
         tasks.register("assembleDebug") {
             dependsOn("assembleFullDebug", "assembleLiteDebug")
-            finalizedBy(collectEditionApks)
+            finalizedBy(collectFullApk, collectLiteApk)
         }
     }
 }
