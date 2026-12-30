@@ -749,7 +749,6 @@ class CarRuntime(
             // so split screen, the divider ratios and the swap button work on them as-is.
             entries += CarAppEntry(MAP_ID, context.packageName, context.getString(R.string.lite_map_label), builtinIcon(R.drawable.ic_car_map), CarAppKind.BROWSER)
             entries += CarAppEntry(YOUTUBE_ID, context.packageName, context.getString(R.string.lite_youtube_label), builtinIcon(R.drawable.ic_car_youtube), CarAppKind.BROWSER)
-            entries += CarAppEntry(WAZE_ID, context.packageName, context.getString(R.string.lite_waze_label), builtinIcon(R.drawable.ic_car_waze), CarAppKind.BROWSER)
         }
         if (settings.browser) {
             entries += CarAppEntry(BROWSER_ID, context.packageName, context.getString(R.string.browser_app_label), builtinIcon(R.drawable.ic_car_browser), CarAppKind.BROWSER)
@@ -1449,12 +1448,11 @@ class CarRuntime(
                                 when (app.id) {
                                     MAP_ID -> LITE_MAP_URL
                                     YOUTUBE_ID -> LITE_YOUTUBE_URL
-                                    WAZE_ID -> LITE_WAZE_URL
                                     else -> settings.browserUrl
                                 },
                                 mod,
                                 screenId = app.id,
-                                // Lite's own panes (map, YouTube, Waze) keep showing while
+                                // Lite's own panes (map, YouTube) keep showing while
                                 // driving: the passenger watches YouTube, the driver glances
                                 // at the map. The plain browser still pauses.
                                 pauseWhileDriving = app.id !in LITE_PANE_IDS,
@@ -1525,16 +1523,12 @@ class CarRuntime(
         /** Bạch Hổ Auto Lite's web panes (browser-kind, see applyApps). */
         const val MAP_ID = "lite-map"
         const val YOUTUBE_ID = "lite-youtube"
-        const val WAZE_ID = "lite-waze"
         /** Lite panes that never pause while driving (see the BrowserScreen call). */
-        val LITE_PANE_IDS = setOf(MAP_ID, YOUTUBE_ID, WAZE_ID)
+        val LITE_PANE_IDS = setOf(MAP_ID, YOUTUBE_ID)
         /** OpenStreetMap's own page: renders in a WebView with no account, shows the phone's
          *  position once location is granted, and needs network. Not turn-by-turn guidance. */
         const val LITE_MAP_URL = "https://www.openstreetmap.org/"
         const val LITE_YOUTUBE_URL = "https://m.youtube.com/"
-        /** Waze Live Map on the web: live traffic and road reports in a WebView. Not the Waze
-         *  phone app, so no turn-by-turn voice guidance like the app; that needs the full app. */
-        const val LITE_WAZE_URL = "https://www.waze.com/live-map"
         const val CAR_DATA_ID = "car-data"
         const val VIDEOS_ID = "videos"
         const val HOME_ID = "home"

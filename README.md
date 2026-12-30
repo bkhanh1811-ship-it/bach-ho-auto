@@ -15,8 +15,8 @@ Không cần Google Play Services, không tài khoản, không thu thập dữ l
 |---|---|---|
 | Cần Shizuku / tùy chọn nhà phát triển / gỡ lỗi | **Không, không bao giờ** | Có (ghép gỡ lỗi không dây) |
 | Ảnh hưởng ứng dụng ngân hàng | Không: không bật gỡ lỗi | Có thể: dùng Chế độ ngân hàng để tắt trước |
-| Màn xe hiện gì | Bản đồ trực tuyến, Waze Live Map và YouTube web, chia đôi màn hình, kéo đổi tỉ lệ, nút đổi bên; YouTube phát liên tục khi xe chạy cho hành khách xem | Mọi ứng dụng điện thoại (Vietmap, Zalo, YouTube thật…) chia đôi màn hình |
-| Giới hạn | Không mở được Vietmap Live/Zalo/Netflix/ứng dụng thường; YouTube là trang web, không đăng nhập Google như ứng dụng; bản đồ/Waze cần mạng; Waze là trang Live Map trên web, xem giao thông trực tiếp nhưng không chỉ đường giọng nói từng ngã rẽ như ứng dụng Waze thật (mở ứng dụng Waze thật cần bản đầy đủ với Shizuku) | Phải khởi động lại Shizuku sau mỗi lần khởi động lại điện thoại |
+| Màn xe hiện gì | Bản đồ trực tuyến và YouTube web, chia đôi màn hình, kéo đổi tỉ lệ, nút đổi bên; YouTube phát liên tục khi xe chạy cho hành khách xem; ứng dụng Android Auto gốc như WYN hiện cạnh YouTube nếu WYN chấp nhận host này, không thì WYN chạy nền trên điện thoại đọc cảnh báo qua loa xe | Mọi ứng dụng điện thoại (Vietmap, Zalo, YouTube thật…) chia đôi màn hình |
+| Giới hạn | Không mở được Vietmap Live/Zalo/Netflix/ứng dụng thường; YouTube là trang web, không đăng nhập Google như ứng dụng; bản đồ cần mạng, không chỉ đường giọng nói từng ngã rẽ; giao diện WYN lên màn xe chưa kiểm chứng trên VF3, cảnh báo giọng nói WYN chạy nền trên điện thoại thì dùng được ngay | Phải khởi động lại Shizuku sau mỗi lần khởi động lại điện thoại |
 
 Hai bản cài cạnh nhau được (Lite có mã ứng dụng riêng, đuôi `.lite`).
 **Máy chính có ứng dụng ngân hàng thì cài Lite.** Hướng dẫn từng bước của
@@ -33,8 +33,12 @@ từng bản nằm ngay trong ứng dụng đó, mục **Hướng dẫn sử d�
    thoại hỏi chế độ USB thì chọn **Truyền tệp**, chờ khoảng 30 giây, mở mục
    kết nối điện thoại / Android Auto trên màn xe. Bản đồ và YouTube hiện
    cạnh nhau; kéo thanh chia đổi tỉ lệ, bấm nút đổi bên để hoán đổi.
-   Muốn dùng Waze cạnh YouTube: đóng bên bản đồ rồi nhấn giữ biểu tượng
-   **Waze** trên thanh dưới. YouTube phát liên tục cả khi xe đang chạy.
+   YouTube phát liên tục cả khi xe đang chạy cho hành khách xem.
+   **WYN cảnh báo giao thông:** cài WYN từ Google Play; nếu biểu tượng
+   WYN hiện trên màn xe, nhấn giữ để mở cạnh YouTube. Nếu không hiện,
+   mở WYN trên điện thoại trước khi lái, cấp quyền vị trí “luôn luôn”,
+   tắt tối ưu pin cho WYN, bật cảnh báo giọng nói và bắt đầu chuyến đi
+   trong WYN: cảnh báo tốc độ/biển báo đọc qua loa xe.
 4. Màn xe không hiện: kiểm tra chứng chỉ đã tải chưa, thử cáp/cổng khác và
    chọn Truyền tệp, rút cáp khởi động lại màn xe rồi cắm lại chờ 30 giây.
 

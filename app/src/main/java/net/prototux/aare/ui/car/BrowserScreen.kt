@@ -77,7 +77,7 @@ internal fun BrowserScreen(
     driving: Boolean,
     startUrl: String,
     modifier: Modifier,
-    // Bạch Hổ Auto Lite shows two of these side by side (map/Waze + YouTube): each registers
+    // Bạch Hổ Auto Lite shows two of these side by side (map + YouTube): each registers
     // its own Back handler under its own id, and Lite's panes keep showing while driving (the
     // passenger watches YouTube); only the plain browser still pauses.
     screenId: String = CarRuntime.BROWSER_ID,
