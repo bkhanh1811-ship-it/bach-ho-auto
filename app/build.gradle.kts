@@ -8,7 +8,7 @@ plugins {
 val mockups = providers.gradleProperty("mockups").isPresent
 
 // Bạch Hổ Auto Lite's version (see productFlavors below for why it lives up here).
-val liteVersionName = "1.0.0"
+val liteVersionName = "1.0.1"
 if (mockups) apply(plugin = libs.plugins.paparazzi.get().pluginId)
 
 android {
@@ -44,7 +44,7 @@ android {
     //  - full: the original app (applicationId net.prototux.aare, version above). Phone apps run
     //    on the car screen through Shizuku/root, which needs developer options + wireless debugging.
     //  - lite: Bạch Hổ Auto Lite. Separate applicationId (.lite suffix) so it installs beside the
-    //    full app, its own version line (1.0.0 = versionCode 10000, same major*10000 scheme), and
+    //    full app, its own version line (1.0.1 = versionCode 10001, same major*10000 scheme), and
     //    it never asks for Shizuku, developer options or debugging — safe for a banking phone.
     // The release workflow reads the FULL version from the first versionName line above with sed,
     // so the lite versionName below is written without quotes on purpose: do not "fix" it into a
@@ -58,7 +58,7 @@ android {
         create("lite") {
             dimension = "edition"
             applicationIdSuffix = ".lite"
-            versionCode = 10000
+            versionCode = 10001
             versionName = liteVersionName
             buildConfigField("boolean", "LITE", "true")
             // The update check compares against the full app's release line; Lite has its own.
@@ -173,7 +173,7 @@ val collectLiteApk by tasks.registering(Copy::class) {
     dependsOn("assembleLiteDebug")
     from(layout.buildDirectory.file("outputs/apk/lite/debug/app-lite-debug.apk"))
     into(rootProject.layout.projectDirectory.dir("out"))
-    rename("app-lite-debug.apk", "bach-ho-auto-lite-1.0.0.apk")
+    rename("app-lite-debug.apk", "bach-ho-auto-lite-1.0.1.apk")
 }
 tasks.matching { it.name == "assembleDebug" }.configureEach {
     finalizedBy(collectFullApk, collectLiteApk)

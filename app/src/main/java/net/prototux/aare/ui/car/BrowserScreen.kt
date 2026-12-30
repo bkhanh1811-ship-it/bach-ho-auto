@@ -77,9 +77,9 @@ internal fun BrowserScreen(
     driving: Boolean,
     startUrl: String,
     modifier: Modifier,
-    // Bạch Hổ Auto Lite shows two of these side by side (map + YouTube): each registers its own
-    // Back handler under its own id, and the map keeps showing while driving (a map is the one
-    // page a driver may look at; YouTube and the plain browser still pause).
+    // Bạch Hổ Auto Lite shows two of these side by side (map/Waze + YouTube): each registers
+    // its own Back handler under its own id, and Lite's panes keep showing while driving (the
+    // passenger watches YouTube); only the plain browser still pauses.
     screenId: String = CarRuntime.BROWSER_ID,
     pauseWhileDriving: Boolean = true,
 ) = OverMap { BrowserContent(runtime, driving, startUrl, modifier, screenId, pauseWhileDriving) }

@@ -36,7 +36,7 @@ jobs:
           gradle --no-daemon :app:assembleFullDebug :app:assembleLiteDebug
           mkdir -p out
           cp app/build/outputs/apk/full/debug/app-full-debug.apk "out/bach-ho-auto-$VERSION.apk"
-          cp app/build/outputs/apk/lite/debug/app-lite-debug.apk "out/bach-ho-auto-lite-1.0.0.apk"
+          cp app/build/outputs/apk/lite/debug/app-lite-debug.apk "out/bach-ho-auto-lite-1.0.1.apk"
           cd out && sha256sum -- * > SHA256SUMS && cat SHA256SUMS
       - name: Publish release
         env:
@@ -48,7 +48,7 @@ jobs:
           Ứng dụng thay thế Android Auto gốc cho điện thoại Android nội địa Trung Quốc
           (REDMI K80 Pro) dùng trên VinFast VF3, dựa trên AARE của prototux (GPL-3.0).
 
-          - **Bạch Hổ Auto Lite** (\`bach-ho-auto-lite-1.0.0.apk\`): bản đồ + YouTube web
+          - **Bạch Hổ Auto Lite** (\`bach-ho-auto-lite-1.0.1.apk\`): bản đồ + YouTube web
             chia đôi màn xe, không Shizuku, không gỡ lỗi, không ảnh hưởng ứng dụng ngân hàng.
             Máy chính có ngân hàng thì cài bản này.
           - **Bạch Hổ Auto $VERSION** (\`bach-ho-auto-$VERSION.apk\`): bản đầy đủ, mở mọi
