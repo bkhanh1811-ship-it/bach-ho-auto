@@ -9,6 +9,33 @@ phát hành theo giấy phép **GPL-3.0** (xem [LICENSE](LICENSE) và
 [README-AARE.md](README-AARE.md) để biết toàn bộ tính năng của dự án gốc).
 Không cần Google Play Services, không tài khoản, không thu thập dữ liệu.
 
+## Hai bản: Lite và đầy đủ
+
+| | **Bạch Hổ Auto Lite** (`bach-ho-auto-lite-1.0.0.apk`) | **Bạch Hổ Auto** bản đầy đủ (`bach-ho-auto-2.0.1.apk`) |
+|---|---|---|
+| Cần Shizuku / tùy chọn nhà phát triển / gỡ lỗi | **Không, không bao giờ** | Có (ghép gỡ lỗi không dây) |
+| Ảnh hưởng ứng dụng ngân hàng | Không: không bật gỡ lỗi | Có thể: dùng Chế độ ngân hàng để tắt trước |
+| Màn xe hiện gì | Bản đồ trực tuyến + YouTube web, chia đôi màn hình, kéo đổi tỉ lệ, nút đổi bên | Mọi ứng dụng điện thoại (Vietmap, Zalo, YouTube thật…) chia đôi màn hình |
+| Giới hạn | Không mở được Vietmap Live/Zalo/Netflix/ứng dụng thường; YouTube là trang web, không đăng nhập Google như ứng dụng; bản đồ cần mạng, không chỉ đường giọng nói từng ngã rẽ; xe đang chạy YouTube tạm dừng, chỉ còn bản đồ (hành khách bật Chế độ hành khách) | Phải khởi động lại Shizuku sau mỗi lần khởi động lại điện thoại |
+
+Hai bản cài cạnh nhau được (Lite có mã ứng dụng riêng, đuôi `.lite`).
+**Máy chính có ứng dụng ngân hàng thì cài Lite.** Hướng dẫn từng bước của
+từng bản nằm ngay trong ứng dụng đó, mục **Hướng dẫn sử dụng**.
+
+### Cài Lite (tóm tắt)
+
+1. Tải `bach-ho-auto-lite-1.0.0.apk` ở mục **Releases**, cài lên điện thoại,
+   mở ứng dụng và cho phép các quyền ứng dụng hỏi.
+2. Trong ứng dụng: **Nâng cao → Chứng chỉ điện thoại → Tải chứng chỉ xuống**,
+   chờ chứng chỉ hiện trong danh sách (cần mạng, làm một lần).
+3. Đỗ xe an toàn, cắm cáp truyền dữ liệu vào cổng USB kết nối điện thoại của
+   VF3 (cổng Android Auto / Apple CarPlay, không phải cổng chỉ sạc), điện
+   thoại hỏi chế độ USB thì chọn **Truyền tệp**, chờ khoảng 30 giây, mở mục
+   kết nối điện thoại / Android Auto trên màn xe. Bản đồ và YouTube hiện
+   cạnh nhau; kéo thanh chia đổi tỉ lệ, bấm nút đổi bên để hoán đổi.
+4. Màn xe không hiện: kiểm tra chứng chỉ đã tải chưa, thử cáp/cổng khác và
+   chọn Truyền tệp, rút cáp khởi động lại màn xe rồi cắm lại chờ 30 giây.
+
 ## Tính năng
 
 - Thay thế phía điện thoại của Android Auto qua USB (và không dây nếu xe hỗ trợ),
@@ -72,7 +99,9 @@ Cần JDK 17–21, Android SDK 37 và Gradle 9.9.3:
 
 ```sh
 gradle :app:assembleDebug
-# APK: app/build/outputs/apk/debug/app-debug.apk
+# APK bản đầy đủ: app/build/outputs/apk/debug/app-debug.apk
+# APK Lite:       out/bach-ho-auto-lite-1.0.0.apk
+# (hoặc riêng từng bản: :app:assembleFullDebug / :app:assembleLiteDebug)
 ```
 
 Kho này không chứa file nhị phân (ảnh chụp màn hình, font DSEG7, gradle-wrapper.jar
@@ -84,4 +113,6 @@ mỗi lần đẩy lên nhánh `main`.
 
 GPL-3.0. Mã nguồn gốc: [prototux/AARE](https://github.com/prototux/AARE).
 Bạch Hổ Auto là bản fork Việt hóa, thêm tỉ lệ chia màn hình 70:30/60:40/55:45,
-nút đổi bên, mặc định bật chia màn hình và chế độ ngân hàng.
+nút đổi bên, mặc định bật chia màn hình và chế độ ngân hàng. Bạch Hổ Auto Lite
+là flavor `lite` của cùng mã nguồn: chỉ dùng giao diện màn xe của chính AARE
+(bản đồ + YouTube web), không Shizuku, không gỡ lỗi.

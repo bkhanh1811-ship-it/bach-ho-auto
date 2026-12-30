@@ -30,12 +30,13 @@ jobs:
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "TAG=v$VERSION" >> "$GITHUB_ENV"
       - name: Tests
-        run: gradle --no-daemon :aap:test :app:testDebugUnitTest
+        run: gradle --no-daemon :aap:test :app:testFullDebugUnitTest :app:testLiteDebugUnitTest
       - name: Build APK
         run: |
-          gradle --no-daemon :app:assembleDebug
+          gradle --no-daemon :app:assembleFullDebug :app:assembleLiteDebug
           mkdir -p out
-          cp app/build/outputs/apk/debug/app-debug.apk "out/bach-ho-auto-$VERSION.apk"
+          cp app/build/outputs/apk/full/debug/app-full-debug.apk "out/bach-ho-auto-$VERSION.apk"
+          cp app/build/outputs/apk/lite/debug/app-lite-debug.apk "out/bach-ho-auto-lite-1.0.0.apk"
           cd out && sha256sum -- * > SHA256SUMS && cat SHA256SUMS
       - name: Publish release
         env:
@@ -47,10 +48,14 @@ jobs:
           Ứng dụng thay thế Android Auto gốc cho điện thoại Android nội địa Trung Quốc
           (REDMI K80 Pro) dùng trên VinFast VF3, dựa trên AARE của prototux (GPL-3.0).
 
-          - Tải file \`bach-ho-auto-$VERSION.apk\` về điện thoại và cài đặt.
+          - **Bạch Hổ Auto Lite** (\`bach-ho-auto-lite-1.0.0.apk\`): bản đồ + YouTube web
+            chia đôi màn xe, không Shizuku, không gỡ lỗi, không ảnh hưởng ứng dụng ngân hàng.
+            Máy chính có ngân hàng thì cài bản này.
+          - **Bạch Hổ Auto $VERSION** (\`bach-ho-auto-$VERSION.apk\`): bản đầy đủ, mở mọi
+            ứng dụng điện thoại trên màn xe qua Shizuku + gỡ lỗi không dây.
           - APK ký bằng khóa debug: cài bản mới đè bản cũ có thể phải gỡ bản cũ trước.
-          - Xem README để biết cách cài Shizuku, ghép gỡ lỗi không dây, tải chứng chỉ
-            Android Auto và chế độ ngân hàng.
+          - Xem README và mục Hướng dẫn sử dụng trong ứng dụng để biết cách tải chứng chỉ
+            Android Auto và kết nối VF3.
           - VF3 chưa được kiểm chứng: hãy thử khi xe đã đỗ an toàn.
           NOTES
           gh release view "$TAG" >/dev/null 2>&1 && gh release delete "$TAG" --yes --cleanup-tag || true

@@ -334,7 +334,7 @@ private fun Home() {
                         Page.CAR_DATA -> item { CarDataCard() }
                         Page.HOME_ACTIONS -> item { HomeActionsSettings() }
                         Page.ADVANCED -> {
-                            item { RootCard(settings) }
+                            if (!BuildConfig.LITE) item { RootCard(settings) }
                             item { HeadUnitServerSettings(settings) }
                             item { CertificatesCard(certs, state) }
                             item { VehicleOverridesCard() }
@@ -546,7 +546,9 @@ private fun Setup(state: ProjectionService.State, refresh: Int, recheck: () -> U
     @Suppress("UNUSED_EXPRESSION") refresh
     val privileged = rememberPrivileged()
     // The consent from the collected service state, so the card follows it.
-    val rows = SetupChecklist.rows(privileged) { if (it == Capability.SCREEN_CAPTURE) state.audioCapture else it.granted(ctx) }
+    val allRows = SetupChecklist.rows(privileged) { if (it == Capability.SCREEN_CAPTURE) state.audioCapture else it.granted(ctx) }
+    // Lite never uses Shizuku: its shortcut row is not part of Lite's setup.
+    val rows = if (BuildConfig.LITE) allRows.filter { it.item != SetupChecklist.Item.SHIZUKU_GRANT } else allRows
     // Shown even once everything is granted: the result is the confirmation.
     var granted by remember { mutableStateOf<List<ShizukuSetupClient.Item>?>(null) }
     granted?.let { ShizukuGrantResult(it) { granted = null } }
@@ -728,7 +730,7 @@ private fun ConnectionSettings(settings: Settings, refresh: Int) {
                 singleLine = true)
         }
         if (wireless && CarCompanion.supported(ctx)) CompanionCars(settings, pins.keys)
-        AndroidAutoCard(refresh)
+        if (!BuildConfig.LITE) AndroidAutoCard(refresh)
         // Builds without the check (stores that update the app themselves) have nothing to set here.
         if (BuildConfig.UPDATE_CHECK) Section(stringResource(R.string.setup_section_updates)) {
             Toggle(stringResource(R.string.setup_toggle_updates_title), stringResource(R.string.setup_toggle_updates_subtitle), checkUpdates) {
@@ -753,13 +755,13 @@ private fun ConnectionSettings(settings: Settings, refresh: Int) {
         }
         Section(stringResource(R.string.setup_section_location)) {
             val locationPrivileged = rememberPrivileged()
-            if (locationPrivileged.locationBridge) {
+            if (!BuildConfig.LITE && locationPrivileged.locationBridge) {
                 var bridge by remember { mutableStateOf(settings.locationForCarApps) }
                 Toggle(stringResource(R.string.setup_toggle_location_for_car_apps_title), stringResource(R.string.setup_toggle_location_for_car_apps_subtitle), bridge) {
                     bridge = it; settings.locationForCarApps = it
                 }
             }
-            if (locationPrivileged.locationSwitch) {
+            if (!BuildConfig.LITE && locationPrivileged.locationSwitch) {
                 var locationOn by remember { mutableStateOf(settings.locationOnInCar) }
                 Toggle(stringResource(R.string.setup_toggle_location_on_title), stringResource(R.string.setup_toggle_location_on_subtitle), locationOn) {
                     locationOn = it; settings.locationOnInCar = it
@@ -775,10 +777,10 @@ private fun ConnectionSettings(settings: Settings, refresh: Int) {
                     }
                 }
             }
-            Toggle(stringResource(R.string.setup_toggle_car_gps_title), stringResource(R.string.setup_toggle_car_gps_subtitle), carGps) {
+            if (!BuildConfig.LITE) Toggle(stringResource(R.string.setup_toggle_car_gps_title), stringResource(R.string.setup_toggle_car_gps_subtitle), carGps) {
                 carGps = it; settings.carGpsForPhone = it
             }
-            if (carGps) Check(stringResource(R.string.setup_check_mock_location_title), stringResource(R.string.setup_check_mock_location_subtitle), mockAllowed) {
+            if (!BuildConfig.LITE && carGps) Check(stringResource(R.string.setup_check_mock_location_title), stringResource(R.string.setup_check_mock_location_subtitle), mockAllowed) {
                 ctx.openFix(Capability.MOCK_LOCATION)
             }
             if (Capability.BACKGROUND_LOCATION.appliesOn(Build.VERSION.SDK_INT)) {
@@ -901,7 +903,7 @@ private fun CompanionCars(settings: Settings, trustedKeys: Set<String>) {
         }
         if (cars.isEmpty() && candidates.isEmpty()) Text(stringResource(R.string.setup_companion_empty), style = MaterialTheme.typography.bodyMedium)
         failure?.let { Text(stringResource(R.string.setup_companion_failed, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-        if (cars.isNotEmpty()) Toggle(stringResource(R.string.setup_toggle_companion_shizuku_title), stringResource(R.string.setup_toggle_companion_shizuku_subtitle), shizukuWifi) {
+        if (!BuildConfig.LITE && cars.isNotEmpty()) Toggle(stringResource(R.string.setup_toggle_companion_shizuku_title), stringResource(R.string.setup_toggle_companion_shizuku_subtitle), shizukuWifi) {
             shizukuWifi = it; settings.companionWifiShizuku = it
         }
     }
@@ -1484,7 +1486,7 @@ private fun AppsCard(settings: Settings) {
             // car-side settings from the car itself.
             AppRow(null, stringResource(R.string.setup_app_entry_phone), stringResource(R.string.setup_app_builtin_subtitle), CarRuntime.PHONE_ID !in hidden) { toggle(CarRuntime.PHONE_ID, it) }
             AppRow(null, stringResource(R.string.setup_app_entry_notifications), stringResource(R.string.setup_app_builtin_subtitle), CarRuntime.NOTIFICATIONS_ID !in hidden) { toggle(CarRuntime.NOTIFICATIONS_ID, it) }
-            AppRow(null, stringResource(R.string.phone_section_title), stringResource(R.string.phone_app_row_subtitle), phoneScreen) { phoneScreen = it; settings.phoneScreen = it }
+            if (!BuildConfig.LITE) AppRow(null, stringResource(R.string.phone_section_title), stringResource(R.string.phone_app_row_subtitle), phoneScreen) { phoneScreen = it; settings.phoneScreen = it }
             AppRow(null, stringResource(R.string.browser_app_label), stringResource(R.string.browser_app_row_subtitle), browser) { browser = it; settings.browser = it }
             if (browser) {
                 OutlinedTextField(
@@ -1503,9 +1505,9 @@ private fun AppsCard(settings: Settings) {
                 JellyfinSettings(settings)
             }
         }
-        if (l != null) AppOrder(settings, l, hidden, phoneScreen, browser, videos)
-        if (l != null) RailAppsSection(settings, l, hidden, phoneScreen, browser, videos)
-        StandaloneAppsSection(settings, ctx)
+        if (l != null) AppOrder(settings, l, hidden, phoneScreen && !BuildConfig.LITE, browser, videos)
+        if (l != null) RailAppsSection(settings, l, hidden, phoneScreen && !BuildConfig.LITE, browser, videos)
+        if (!BuildConfig.LITE) StandaloneAppsSection(settings, ctx)
         val unsupported by produceState(emptyList<UnsupportedCarApp>(), l) {
             if (l != null) value = withContext(Dispatchers.IO) { AndroidAutoApps.unsupported(ctx, l.carApps.map { it.packageName }) }
         }
@@ -2592,18 +2594,25 @@ private fun LicenceLine() {
 @Composable
 private fun AboutScreen() {
     val ctx = LocalContext.current
-    // Bạch Hổ Auto: bank mode. Banking apps often refuse to run while wireless debugging / ADB
-    // shell access is on, so one tap takes the driver to the switches that turn it off.
-    Section(stringResource(R.string.bank_mode_title)) {
-        Text(stringResource(R.string.bank_mode_text), style = MaterialTheme.typography.bodyMedium)
-        Spacer(Modifier.height(8.dp))
-        TextButton(onClick = {
-            ctx.startSafely(Intent(AndroidSettings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
-        }) { Text(stringResource(R.string.bank_mode_open_developer)) }
-        TextButton(onClick = {
-            ctx.packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
-                ?.let { ctx.startSafely(it) }
-        }) { Text(stringResource(R.string.bank_mode_open_shizuku)) }
+    if (BuildConfig.LITE) {
+        // Lite has no bank mode to switch: it never turns debugging on. It states its limits.
+        Section(stringResource(R.string.lite_limits_title)) {
+            Text(stringResource(R.string.lite_limits_text), style = MaterialTheme.typography.bodyMedium)
+        }
+    } else {
+        // Bạch Hổ Auto: bank mode. Banking apps often refuse to run while wireless debugging / ADB
+        // shell access is on, so one tap takes the driver to the switches that turn it off.
+        Section(stringResource(R.string.bank_mode_title)) {
+            Text(stringResource(R.string.bank_mode_text), style = MaterialTheme.typography.bodyMedium)
+            Spacer(Modifier.height(8.dp))
+            TextButton(onClick = {
+                ctx.startSafely(Intent(AndroidSettings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
+            }) { Text(stringResource(R.string.bank_mode_open_developer)) }
+            TextButton(onClick = {
+                ctx.packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
+                    ?.let { ctx.startSafely(it) }
+            }) { Text(stringResource(R.string.bank_mode_open_shizuku)) }
+        }
     }
     Spacer(Modifier.height(16.dp))
     Section(stringResource(R.string.about_section_what_title)) {

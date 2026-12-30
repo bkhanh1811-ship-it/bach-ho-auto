@@ -72,11 +72,27 @@ import java.io.ByteArrayInputStream
  */
 /** Over the page's black: a glass theme's translucent toolbar and keyboard made solid (see OverMap). */
 @Composable
-internal fun BrowserScreen(runtime: CarRuntime, driving: Boolean, startUrl: String, modifier: Modifier) =
-    OverMap { BrowserContent(runtime, driving, startUrl, modifier) }
+internal fun BrowserScreen(
+    runtime: CarRuntime,
+    driving: Boolean,
+    startUrl: String,
+    modifier: Modifier,
+    // Bạch Hổ Auto Lite shows two of these side by side (map + YouTube): each registers its own
+    // Back handler under its own id, and the map keeps showing while driving (a map is the one
+    // page a driver may look at; YouTube and the plain browser still pause).
+    screenId: String = CarRuntime.BROWSER_ID,
+    pauseWhileDriving: Boolean = true,
+) = OverMap { BrowserContent(runtime, driving, startUrl, modifier, screenId, pauseWhileDriving) }
 
 @Composable
-private fun BrowserContent(runtime: CarRuntime, driving: Boolean, startUrl: String, modifier: Modifier) {
+private fun BrowserContent(
+    runtime: CarRuntime,
+    driving: Boolean,
+    startUrl: String,
+    modifier: Modifier,
+    screenId: String,
+    pauseWhileDriving: Boolean,
+) {
     val home = startUrl.ifBlank { Settings.BROWSER_DEFAULT_URL }
     var web by remember { mutableStateOf<WebView?>(null) }
     var currentUrl by remember { mutableStateOf(home) }
@@ -152,12 +168,12 @@ private fun BrowserContent(runtime: CarRuntime, driving: Boolean, startUrl: Stri
                 else -> false
             }
         }
-        runtime.registerScreenBack(CarRuntime.BROWSER_ID, back)
-        onDispose { runtime.unregisterScreenBack(CarRuntime.BROWSER_ID, back) }
+        runtime.registerScreenBack(screenId, back)
+        onDispose { runtime.unregisterScreenBack(screenId, back) }
     }
 
     Box(modifier.background(Color.Black)) {
-        if (driving) {
+        if (driving && pauseWhileDriving) {
             Placeholder(stringResource(R.string.browser_paused_driving), loading = false, icon = Icons.Rounded.PauseCircle)
             return@Box
         }
@@ -197,7 +213,22 @@ private fun BrowserContent(runtime: CarRuntime, driving: Boolean, startUrl: Stri
                             settings.javaScriptEnabled = true
                             settings.domStorageEnabled = true
                             settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-                            webChromeClient = WebChromeClient()
+                            // The map page asks where the phone is; YouTube should play on the
+                            // tap that chose the video, not demand a second gesture inside.
+                            settings.setGeolocationEnabled(true)
+                            settings.mediaPlaybackRequiresUserGesture = false
+                            webChromeClient = object : WebChromeClient() {
+                                override fun onGeolocationPermissionsShowPrompt(
+                                    origin: String?,
+                                    callback: android.webkit.GeolocationPermissions.Callback?,
+                                ) {
+                                    // Only when the user already granted the app location.
+                                    val granted = androidx.core.content.ContextCompat.checkSelfPermission(
+                                        ctx, android.Manifest.permission.ACCESS_FINE_LOCATION,
+                                    ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                                    callback?.invoke(origin, granted, false)
+                                }
+                            }
                             webViewClient = object : WebViewClient() {
                                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                                     val u = request.url?.toString()

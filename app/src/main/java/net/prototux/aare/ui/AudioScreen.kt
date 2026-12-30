@@ -58,6 +58,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import java.text.DateFormat
 import java.util.Date
+import net.prototux.aare.BuildConfig
 import net.prototux.aare.R
 import net.prototux.aare.Settings
 import net.prototux.aare.audio.CaptureMethod
@@ -101,7 +102,11 @@ internal fun AudioSettings(settings: Settings, state: ProjectionService.State, r
     val setup = CaptureMethods.setup(ctx, state.audioCapture, privileged)
     val report = CaptureStatus.report(setup, live, settings.captureRefusals, forced)
     // The system app (Magisk module) is on its way out: shown only where it is installed.
-    val shown = report.methods.filter { it.method != CaptureMethod.AUDIO_POLICY || setup.privileged }
+    // Lite captures car audio by screen capture only: the Shizuku/root methods are not offered.
+    val shown = report.methods.filter {
+        (it.method != CaptureMethod.AUDIO_POLICY || setup.privileged) &&
+            (!BuildConfig.LITE || it.method == CaptureMethod.PLAYBACK_CAPTURE)
+    }
     // Screen capture is offered only when nothing better can work, so nobody grants a right AARE won't use.
     val othersWork = shown.any { it.method != CaptureMethod.PLAYBACK_CAPTURE && (it.state == State.IN_USE || it.state == State.BACKUP) }
     val act = Actions(
@@ -156,7 +161,7 @@ internal fun AudioSettings(settings: Settings, state: ProjectionService.State, r
             }
         }
         CarVoiceSection(voiceEnabled, { voiceEnabled = it; settings.carVoice = it }, voiceDefault, voiceSpeaker)
-        CarMicSection(settings)
+        if (!BuildConfig.LITE) CarMicSection(settings)
         SoundSection(
             settings = settings,
             audioCapture = state.audioCapture,

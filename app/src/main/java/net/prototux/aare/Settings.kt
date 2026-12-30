@@ -566,9 +566,10 @@ class Settings(context: Context) {
     var standaloneDrivingRules: Map<String, StandaloneDrivingRule>
         get() = parseDrivingRules(prefs.getStringSet("standalone_driving_rules", emptySet()).orEmpty())
         set(v) = prefs.edit { putStringSet("standalone_driving_rules", formatDrivingRules(v)) }
-    /** Show a web browser (a WebView) on the car screen. Off by default; paused while driving. */
+    /** Show a web browser (a WebView) on the car screen. Off by default (on in Lite, whose map
+     *  and YouTube are web pages); paused while driving, except Lite's map. */
     var browser: Boolean
-        get() = prefs.getBoolean("browser", false)
+        get() = prefs.getBoolean("browser", BuildConfig.LITE)
         set(v) = prefs.edit { putBoolean("browser", v) }
 
     /**

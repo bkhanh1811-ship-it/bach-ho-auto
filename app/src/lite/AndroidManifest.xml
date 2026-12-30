@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Bạch Hổ Auto Lite: never Shizuku, never developer options, never debugging.
+  The Shizuku provider and the mock-location permission (which lists the app under
+  Developer options) are removed from the Lite APK; everything else is the same
+  manifest as the full app, so install compatibility is unchanged.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.ACCESS_MOCK_LOCATION"
+        tools:node="remove" />
+
+    <application>
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            tools:node="remove" />
+    </application>
+</manifest>

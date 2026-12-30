@@ -51,6 +51,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import net.prototux.aare.ui.theme.OverMap
+import net.prototux.aare.BuildConfig
 import net.prototux.aare.DiagLog
 import net.prototux.aare.R
 import net.prototux.aare.Settings
@@ -725,12 +726,12 @@ class CarRuntime(
         entries += CarAppEntry(PHONE_ID, context.packageName, context.getString(R.string.setup_app_entry_phone), builtinIcon(R.drawable.ic_car_phone), CarAppKind.PHONE)
         entries += CarAppEntry(SETTINGS_ID, context.packageName, context.getString(R.string.setup_app_entry_settings), builtinIcon(R.drawable.ic_car_settings), CarAppKind.SETTINGS)
         entries += CarAppEntry(NOTIFICATIONS_ID, context.packageName, context.getString(R.string.setup_app_entry_notifications), builtinIcon(R.drawable.ic_car_notifications), CarAppKind.NOTIFICATIONS)
-        if (settings.phoneScreen && phoneScreenAllowed) {
+        if (!BuildConfig.LITE && settings.phoneScreen && phoneScreenAllowed) {
             entries += CarAppEntry(PHONE_SCREEN_ID, context.packageName, context.getString(R.string.phone_section_title), builtinIcon(R.drawable.ic_phone_screen), CarAppKind.PHONE_SCREEN)
         }
         // Ordinary phone apps the user allowed onto the car screen (parked only by default; needs root/Shizuku).
         // Listed even when the package is hidden (see inAppList).
-        if (settings.standaloneApps && Privileged.now(context).appLauncher) {
+        if (!BuildConfig.LITE && settings.standaloneApps && Privileged.now(context).appLauncher) {
             val rules = settings.standaloneDrivingRules
             for (pkg in settings.standaloneAppPackages) {
                 val info = runCatching { context.packageManager.getApplicationInfo(pkg, 0) }.getOrNull() ?: continue
@@ -741,6 +742,13 @@ class CarRuntime(
                 entries += CarAppEntry(standaloneId(pkg), pkg, label, icon, CarAppKind.STANDALONE,
                     isNavigation = isStandaloneNavigation(rules[pkg], isNavigationApp(info)))
             }
+        }
+        if (BuildConfig.LITE) {
+            // Bạch Hổ Auto Lite: the online map and YouTube on the web, AARE's own WebView
+            // screens — no Shizuku, no developer options, no phone apps. Both are browser-kind,
+            // so split screen, the divider ratios and the swap button work on them as-is.
+            entries += CarAppEntry(MAP_ID, context.packageName, context.getString(R.string.lite_map_label), builtinIcon(R.drawable.ic_car_map), CarAppKind.BROWSER)
+            entries += CarAppEntry(YOUTUBE_ID, context.packageName, context.getString(R.string.lite_youtube_label), builtinIcon(R.drawable.ic_car_youtube), CarAppKind.BROWSER)
         }
         if (settings.browser) {
             entries += CarAppEntry(BROWSER_ID, context.packageName, context.getString(R.string.browser_app_label), builtinIcon(R.drawable.ic_car_browser), CarAppKind.BROWSER)
@@ -792,7 +800,23 @@ class CarRuntime(
             else null
             ui.activeMediaAppId = (lastPicked ?: fallback)?.id
         }
+        // Bạch Hổ Auto Lite opens ready to use: map beside YouTube, once per session, instead of
+        // the dashboard. Only from the dashboard, so a later app-list refresh never yanks the
+        // driver out of whatever they opened; on a narrow screen the shell shows the map alone
+        // and remembers YouTube for when there is room.
+        if (BuildConfig.LITE && !liteSplitOpened && ui.screen == CarScreen.Dashboard &&
+            entries.any { it.id == MAP_ID } && entries.any { it.id == YOUTUBE_ID }
+        ) {
+            liteSplitOpened = true
+            ui.screen = CarScreen.App(MAP_ID)
+            ui.secondaryAppId = if (settings.splitScreen) YOUTUBE_ID else null
+            ui.splitRatio = 0.55f
+            ui.focusedPane = CarPane.PRIMARY
+        }
     }
+
+    /** Whether Lite's map + YouTube split has been auto-opened in this session. */
+    private var liteSplitOpened = false
 
     /** The weather (every 30 minutes) and the next calendar event (every 5), for the rail and the dashboard. */
     private suspend fun watchDashboardInfo() {
@@ -1419,7 +1443,18 @@ class CarRuntime(
                                 StandaloneAppScreen(this, shown != StandaloneDisplay.SHOWN, app.packageName, mod,
                                     audioOnly = shown == StandaloneDisplay.AUDIO_ONLY)
                             }
-                            CarAppKind.BROWSER -> BrowserScreen(this, ui.drivingRestricted, settings.browserUrl, mod)
+                            CarAppKind.BROWSER -> BrowserScreen(
+                                this, ui.drivingRestricted,
+                                when (app.id) {
+                                    MAP_ID -> LITE_MAP_URL
+                                    YOUTUBE_ID -> LITE_YOUTUBE_URL
+                                    else -> settings.browserUrl
+                                },
+                                mod,
+                                screenId = app.id,
+                                // Lite's map stays while driving; YouTube and the browser pause.
+                                pauseWhileDriving = app.id != MAP_ID,
+                            )
                             CarAppKind.CAR_DATA -> CarDataScreen(mod)
                             CarAppKind.VIDEOS -> VideosScreen(this, ui.drivingRestricted, settings, mod)
                             CarAppKind.HOME -> HomeScreen(ui.home, actions, mod)
@@ -1483,6 +1518,13 @@ class CarRuntime(
         fun standaloneId(pkg: String) = "standalone:$pkg"
         const val PHONE_SCREEN_ID = "phone-screen"
         const val BROWSER_ID = "browser"
+        /** Bạch Hổ Auto Lite's web panes (browser-kind, see applyApps). */
+        const val MAP_ID = "lite-map"
+        const val YOUTUBE_ID = "lite-youtube"
+        /** OpenStreetMap's own page: renders in a WebView with no account, shows the phone's
+         *  position once location is granted, and needs network. Not turn-by-turn guidance. */
+        const val LITE_MAP_URL = "https://www.openstreetmap.org/"
+        const val LITE_YOUTUBE_URL = "https://m.youtube.com/"
         const val CAR_DATA_ID = "car-data"
         const val VIDEOS_ID = "videos"
         const val HOME_ID = "home"
